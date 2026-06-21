@@ -1,0 +1,94 @@
+esphome:
+  name: presence
+  friendly_name: Presence Sensor
+  platformio_options:
+    board_build.f_flash: 40000000L
+    board_build.flash_mode: dio
+    board_build.flash_size: 4MB
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: arduino
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+api:
+ota:
+  - platform: esphome
+    password: ""
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  output_power: 8.5dB
+  manual_ip:
+    static_ip: !secret static_ip
+    gateway: !secret gateway_ip
+    subnet: 255.255.255.0
+  ap:
+    ssid: !secret fallback_ap_ssid
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+uart:
+  tx_pin: GPIO4
+  rx_pin: GPIO3
+  baud_rate: 256000
+  parity: NONE
+  stop_bits: 1
+
+ld2410:
+
+sensor:
+  - platform: ld2410
+    moving_distance:
+      name: "Moving Target Distance"
+    still_distance:
+      name: "Still Target Distance"
+    detection_distance:
+      name: "Detection Distance"
+    moving_energy:
+      name: "Moving Target Energy"
+    still_energy:
+      name: "Still Target Energy"
+
+binary_sensor:
+  - platform: ld2410
+    has_target:
+      name: "Presence"
+    has_moving_target:
+      name: "Moving Target"
+    has_still_target:
+      name: "Still Target"
+
+number:
+  - platform: ld2410
+    timeout:
+      name: "Idle Timeout"
+    max_move_distance_gate:
+      name: "Max Move Distance Gate"
+    max_still_distance_gate:
+      name: "Max Still Distance Gate"
+
+select:
+  - platform: ld2410
+    distance_resolution:
+      name: "Distance Resolution"
+
+button:
+  - platform: ld2410
+    factory_reset:
+      name: "Factory Reset"
+    restart:
+      name: "Restart Sensor"
+    query_params:
+      name: "Query Params"
+
+switch:
+  - platform: ld2410
+    bluetooth:
+      name: "Bluetooth"
+    engineering_mode:
+      name: "Engineering Mode"
